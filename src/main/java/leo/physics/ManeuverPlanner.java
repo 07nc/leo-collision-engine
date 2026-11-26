@@ -19,11 +19,7 @@ public class ManeuverPlanner {
         double dist = dodgeDir.length();
         if (dist < 1e-6) {
             Vector3d pos = entity.getCurrentPosition();
-            if (pos.length() > 1e-6) {
-                dodgeDir.set(pos).normalize();
-            } else {
-                dodgeDir.set(0.0, 1.0, 0.0);
-            }
+            dodgeDir.set(pos).normalize();
         } else {
             dodgeDir.normalize();
         }

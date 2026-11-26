@@ -56,14 +56,6 @@ public abstract class SpaceEntity {
         this.isActive = active;
     }
 
-    public void reset(String newId, Vector3d newPosition, Vector3d newVelocity, double newHitRadius) {
-        this.currentPosition.set(newPosition);
-        this.nextPosition.set(newPosition);
-        this.velocity.set(newVelocity);
-        this.hitRadius = newHitRadius;
-        this.isActive = true;
-    }
-
     @Override
     public String toString() {
         return String.format("%s[id=%s, pos=(%.1f, %.1f, %.1f), vel=(%.1f, %.1f, %.1f), active=%b]",
