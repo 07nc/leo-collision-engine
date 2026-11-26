@@ -12,9 +12,9 @@ public class TerminalDashboard implements CollisionEventManager.Listener {
     private static final String YELLOW  = "\u001B[33m";
     private static final String CYAN    = "\u001B[36m";
     private static final String WHITE   = "\u001B[37m";
-    private static final String CLEAR   = "\033[H\033[2J";
+    private static final String CLEAR   = "\033[H\033[2J\033[3J";
 
-    private static final int MAX_LOG_SIZE = 8;
+    private static final int MAX_LOG_SIZE = 10;
     private final List<String> eventLog = new LinkedList<>();
 
     private int criticalCount = 0;

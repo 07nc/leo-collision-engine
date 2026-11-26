@@ -66,7 +66,11 @@ public class SimulationMaster {
                 double gap = distance - combinedRadius;
 
                 if (gap < COLLISION_THRESHOLD) {
-                    eventManager.fireEvent(new CollisionWarningEvent(entity.getId(), neighbor.getId(), gap, tick));
+                    CollisionWarningEvent warning = new CollisionWarningEvent(entity.getId(), neighbor.getId(), gap, tick);
+
+                    eventManager.fireEvent(warning);
+
+                    if(warning.severity==CollisionWarningEvent.Severity.CRITICAL){
 
                     if (entity instanceof Satellite sat && sat.hasFuel()) {
                         Vector3d thrust = ManeuverPlanner.calculateDodge(entity, neighbor);
@@ -77,6 +81,7 @@ public class SimulationMaster {
                         satNeighbor.applyThrust(thrust);
                         eventManager.fireEvent(new ManeuverEvent(satNeighbor.getId(), entity.getId(), thrust.length(), satNeighbor.getFuelPercentage(), tick));
                     }
+                }
                 }
             }
         }
@@ -105,4 +110,5 @@ public class SimulationMaster {
             }
         }
     }
+    
 }
