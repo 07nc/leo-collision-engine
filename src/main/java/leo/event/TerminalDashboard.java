@@ -21,8 +21,8 @@ public class TerminalDashboard implements CollisionEventManager.Listener {
     private int warningCount = 0;
     private int maneuverCount = 0;
 
-    @Override 
-    public void onCollisionWarning(CollisionWarningEvent event) {
+    @Override
+    public synchronized void onCollisionWarning(CollisionWarningEvent event) {
         if (event.severity == CollisionWarningEvent.Severity.CRITICAL) {
             criticalCount++;
             addLogEntry(RED + BOLD + event + RESET);
@@ -33,7 +33,7 @@ public class TerminalDashboard implements CollisionEventManager.Listener {
     }
 
     @Override
-    public void onManeuver(ManeuverEvent event) {
+    public synchronized void onManeuver(ManeuverEvent event) {
         maneuverCount++;
         addLogEntry(GREEN + BOLD + event + RESET);
     }
@@ -45,26 +45,31 @@ public class TerminalDashboard implements CollisionEventManager.Listener {
         eventLog.add(entry);
     }
 
-    public void render(long tick, int satelliteCount, int debrisCount, double tps) {
+
+
+    public synchronized void render(long tick, int satelliteCount, int debrisCount, int realCount, int syntheticCount, double tps, int workerCount) {
         StringBuilder sb = new StringBuilder();
         sb.append(CLEAR);
 
         sb.append(CYAN).append("================================================================================\n").append(RESET);
-        sb.append(BOLD).append(WHITE).append("           🛰️  LEO SATELLITE COLLISION AVOIDANCE ENGINE  🛰️\n").append(RESET);
+        sb.append(BOLD).append(WHITE).append("           LEO SATELLITE COLLISION AVOIDANCE ENGINE\n").append(RESET);
         sb.append(CYAN).append("================================================================================\n").append(RESET);
 
         long usedMemory = (Runtime.getRuntime().totalMemory() - Runtime.getRuntime().freeMemory()) / (1024 * 1024);
-        int threadCount = Thread.activeCount();
         int totalEntities = satelliteCount + debrisCount;
 
-        sb.append(String.format(" %sTICK:%s %06d | %sSATS:%s %,d | %sDEBRIS:%s %,d | %sTOTAL:%s %,d | %sTPS:%s %.1f | %sRAM:%s %dMB | %sTHREADS:%s %d\n",
+        sb.append(String.format(" %sTICK:%s %06d | %sSATS:%s %,d | %sDEBRIS:%s %,d | %sTOTAL:%s %,d | %sTPS:%s %.1f\n",
                 BOLD, RESET, tick,
                 BOLD, RESET, satelliteCount,
                 BOLD, RESET, debrisCount,
                 BOLD, RESET, totalEntities,
-                BOLD, RESET, tps,
-                BOLD, RESET, usedMemory,
-                BOLD, RESET, threadCount));
+                BOLD, RESET, tps));
+
+        sb.append(String.format(" %sREAL:%s %,d | %sSYNTH:%s %,d | %sWORKERS:%s %d | %sRAM:%s %dMB\n",
+                BOLD, RESET, realCount,
+                BOLD, RESET, syntheticCount,
+                BOLD, RESET, workerCount,
+                BOLD, RESET, usedMemory));
 
         sb.append(CYAN).append("================================================================================\n").append(RESET);
         sb.append(BOLD).append(" LIVE EVENT & AVOIDANCE LOG:\n").append(RESET);
@@ -85,8 +90,7 @@ public class TerminalDashboard implements CollisionEventManager.Listener {
                 GREEN, maneuverCount, RESET));
         sb.append(CYAN).append("================================================================================\n").append(RESET);
 
-        System.out.print(sb.toString());
+        System.out.print(sb);
         System.out.flush();
     }
-
 }
