@@ -45,8 +45,6 @@ public class TerminalDashboard implements CollisionEventManager.Listener {
         eventLog.add(entry);
     }
 
-
-
     public synchronized void render(long tick, int satelliteCount, int debrisCount, int realCount, int syntheticCount, double tps, int workerCount) {
         StringBuilder sb = new StringBuilder();
         sb.append(CLEAR);
