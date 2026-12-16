@@ -22,6 +22,7 @@ public class SimulationMaster {
     private final VoxelGrid voxelGrid;
     private final CollisionEventManager eventManager;
     private final TerminalDashboard dashboard;
+    private final MotionWorkerPool workerPool;
     private final int satelliteCount;
     private long tick = 0;
 
@@ -31,6 +32,7 @@ public class SimulationMaster {
         this.voxelGrid = voxelGrid;
         this.eventManager = eventManager;
         this.dashboard = dashboard;
+        this.workerPool = new MotionWorkerPool(Runtime.getRuntime().availableProcessors());
         this.eventManager.addListener(dashboard);
 
         int sats = 0;
@@ -43,11 +45,11 @@ public class SimulationMaster {
     public void tick() {
         tick++;
 
-        // update gravity and insert into grid
+        workerPool.updateAll(entities, DT);
         for (SpaceEntity entity : entities) {
-            if (!entity.isActive()) continue;
-            GravityCalculator.applyPhysics(entity, DT);
-            voxelGrid.insert(entity);
+            if (entity.isActive()) {
+                voxelGrid.insert(entity);
+            }
         }
 
         // check nearby objects for close passes
