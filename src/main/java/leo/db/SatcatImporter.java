@@ -66,4 +66,10 @@ public class SatcatImporter {
         }
         statement.addBatch();
     }
+
+    public static void main(String[] args) throws IOException, SQLException {
+        Path csvPath = Path.of(args.length > 0 ? args[0] : "data/celestrak_satcat.csv");
+        new SatcatImporter().importCsv(csvPath);
+        System.out.println("Imported SATCAT data from " + csvPath);
+    }
 }

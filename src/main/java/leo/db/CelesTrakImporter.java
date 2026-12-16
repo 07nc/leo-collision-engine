@@ -8,8 +8,6 @@ import java.sql.PreparedStatement;
 import java.sql.SQLException;
 import java.sql.Types;
 import java.time.LocalDateTime;
-import java.time.OffsetDateTime;
-import java.time.ZoneOffset;
 import org.apache.commons.csv.CSVFormat;
 import org.apache.commons.csv.CSVParser;
 import org.apache.commons.csv.CSVRecord;
@@ -88,14 +86,19 @@ public class CelesTrakImporter {
     }
 
     private LocalDateTime parseEpoch(String epoch) {
-        return OffsetDateTime.parse(epoch.trim())
-                .withOffsetSameInstant(ZoneOffset.UTC)
-                .toLocalDateTime();
+        // CelesTrak OMM CSV gives UTC epochs without a timezone suffix.
+        return LocalDateTime.parse(epoch.trim());
     }
 
     private void executeBatch(PreparedStatement spaceObjectStatement,
                               PreparedStatement elementsStatement) throws SQLException {
         spaceObjectStatement.executeBatch();
         elementsStatement.executeBatch();
+    }
+
+    public static void main(String[] args) throws IOException, SQLException {
+        Path csvPath = Path.of(args.length > 0 ? args[0] : "data/celestrak_gp.csv");
+        new CelesTrakImporter().importCsv(csvPath);
+        System.out.println("Imported CelesTrak GP data from " + csvPath);
     }
 }

@@ -11,7 +11,10 @@ public class DatabaseConfig {
     public static Connection getConnection() throws SQLException {
         String url = getRequiredSetting("DB_URL");
         String user = getRequiredSetting("DB_USER");
-        String password = getRequiredSetting("DB_PASSWORD");
+        String password = System.getenv("DB_PASSWORD");
+        if (password == null) {
+            password = "";
+        }
         return DriverManager.getConnection(url, user, password);
     }
 

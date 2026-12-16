@@ -97,7 +97,7 @@ public class SimulationMaster {
         voxelGrid.clear();
 
         // render dashboard
-        dashboard.render(tick, satelliteCount, entities.size() - satelliteCount, 10.0);
+        dashboard.render(tick, satelliteCount, entities.size() - satelliteCount, 0, entities.size(), 10.0, 1);
     }
 
     public void start() {
